@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+description: "Swift implementation of RFC 6797: HTTP Strict Transport Security (HSTS)."
+topics:
+  - standards
+  - rfc
+  - rfc-6797
+  - hsts
+  - http
+  - security
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
