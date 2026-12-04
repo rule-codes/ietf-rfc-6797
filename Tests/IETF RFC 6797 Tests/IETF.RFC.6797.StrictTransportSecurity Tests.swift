@@ -1,11 +1,11 @@
 import RFC_9110
 import Testing
 
-@testable import RFC_6797
+@testable import IETF_RFC_6797
 
-struct RFC_6797_StrictTransportSecurity_Tests {}
+struct `IETF.RFC.6797.StrictTransportSecurity Tests` {}
 
-extension RFC_6797_StrictTransportSecurity_Tests {
+extension `IETF.RFC.6797.StrictTransportSecurity Tests` {
     @Suite
     struct Unit {
         @Test

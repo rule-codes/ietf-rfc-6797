@@ -13,8 +13,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 6797",
-            targets: ["RFC 6797"]
+            name: "IETF RFC 6797",
+            targets: ["IETF RFC 6797"]
         )
     ],
     dependencies: [
@@ -23,15 +23,15 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 6797",
+            name: "IETF RFC 6797",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
         .testTarget(
-            name: "RFC 6797 Tests",
-            dependencies: [.target(name: "RFC 6797")]
+            name: "IETF RFC 6797 Tests",
+            dependencies: [.target(name: "IETF RFC 6797")]
         ),
     ],
     swiftLanguageModes: [.v6]
