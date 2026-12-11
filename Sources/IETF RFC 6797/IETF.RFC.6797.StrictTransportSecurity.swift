@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`6797` {
 
-    public struct StrictTransportSecurity: Sendable {
+    @frozen public struct StrictTransportSecurity: Sendable {
 
         public let maxAge: UInt64
 
