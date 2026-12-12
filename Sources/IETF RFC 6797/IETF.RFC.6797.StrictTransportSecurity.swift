@@ -31,35 +31,32 @@ extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable,
     public static func parse(_ value: String) -> Self? {
         var maxAge: UInt64?
         var includeSubDomains = false
+        var rest = Substring(value)
 
-        for rawDirective in value.split(separator: ";", omittingEmptySubsequences: false) {
-            let directive = trimOWS(rawDirective)
-            guard !directive.isEmpty else { continue }
+        while true {
+            let end = rest.firstIndex(of: ";") ?? rest.endIndex
+            let directive = trimOWS(rest[..<end])
 
-            let parts = directive.split(
-                separator: "=",
-                maxSplits: 1,
-                omittingEmptySubsequences: false
-            )
-            let name = parts[0].lowercased()
+            if !directive.isEmpty {
+                let equals = directive.firstIndex(of: "=")
+                let name = directive[..<(equals ?? directive.endIndex)]
 
-            switch name {
-            case "max-age":
-                guard maxAge == nil, parts.count == 2 else { return nil }
-                let digits = unquoted(parts[1])
-                guard !digits.isEmpty,
-                    digits.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
-                    let parsed = UInt64(digits)
-                else { return nil }
-                maxAge = parsed
-
-            case "includesubdomains":
-                guard parts.count == 1, !includeSubDomains else { return nil }
-                includeSubDomains = true
-
-            default:
-                continue
+                if matches(name, "max-age") {
+                    guard maxAge == nil, let equals else { return nil }
+                    let digits = unquoted(directive[directive.index(after: equals)...])
+                    guard !digits.isEmpty,
+                        digits.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+                        let parsed = UInt64(digits)
+                    else { return nil }
+                    maxAge = parsed
+                } else if matches(name, "includesubdomains") {
+                    guard equals == nil, !includeSubDomains else { return nil }
+                    includeSubDomains = true
+                }
             }
+
+            guard end < rest.endIndex else { break }
+            rest = rest[rest.index(after: end)...]
         }
 
         guard let maxAge else { return nil }
@@ -72,6 +69,13 @@ extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable,
     }
 
     public var description: String { headerValue }
+
+    private static func matches(_ name: Substring, _ lowercase: String) -> Bool {
+        guard name.utf8.count == lowercase.utf8.count else { return false }
+        return zip(name.utf8, lowercase.utf8).allSatisfy { actual, wanted in
+            (actual >= 65 && actual <= 90 ? actual + 32 : actual) == wanted
+        }
+    }
 
     private static func unquoted(_ value: Substring) -> Substring {
         guard value.count >= 2, value.first == "\"", value.last == "\"" else { return value }
