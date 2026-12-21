@@ -10,7 +10,7 @@ extension `IETF.RFC.6797.StrictTransportSecurity Tests` {
     struct Unit {
         @Test
         func `field name is owned by RFC 9110`() throws {
-            let canonical = try IETF.RFC.`9110`.Field.Name.strictTransportSecurity
+            let canonical = IETF.RFC.`9110`.Field.Name.strictTransportSecurity
             let lowercase = try IETF.RFC.`9110`.Field.Name("strict-transport-security")
 
             #expect(canonical.rawValue == "Strict-Transport-Security")

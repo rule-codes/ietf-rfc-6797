@@ -89,12 +89,3 @@ extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable,
         return result
     }
 }
-
-extension IETF.RFC.`9110`.Field.Name {
-
-    public static var strictTransportSecurity: Self {
-        get throws(IETF.RFC.`9110`.Field.Name.Error) {
-            try Self("Strict-Transport-Security")
-        }
-    }
-}
