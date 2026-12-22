@@ -2,7 +2,7 @@ public import IETF_RFC_9110
 
 extension IETF.RFC.`6797` {
 
-    @frozen public struct StrictTransportSecurity: Sendable {
+    @frozen public struct StrictTransportSecurity {
 
         public let maxAge: UInt64
 
@@ -15,7 +15,7 @@ extension IETF.RFC.`6797` {
     }
 }
 
-extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable, CustomStringConvertible {
+extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable {
     private init(maxAge: UInt64, includeSubDomains: Bool) {
         self.maxAge = maxAge
         self.includeSubDomains = includeSubDomains
@@ -62,13 +62,6 @@ extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable,
         guard let maxAge else { return nil }
         return Self(maxAge: maxAge, includeSubDomains: includeSubDomains)
     }
-
-    public init?(_ value: String) {
-        guard let parsed = Self.parse(value) else { return nil }
-        self = parsed
-    }
-
-    public var description: String { headerValue }
 
     private static func matches(_ name: Substring, _ lowercase: String) -> Bool {
         guard name.utf8.count == lowercase.utf8.count else { return false }
