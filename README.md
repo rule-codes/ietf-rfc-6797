@@ -1,11 +1,32 @@
 # ietf-rfc-6797
 
-Use this package when a server sends an HSTS policy or a client reads one from a `Strict-Transport-Security` response header. Start from `IETF.RFC.`6797`.StrictTransportSecurity`, and use `IETF.RFC.`9110`.Field.Name.strictTransportSecurity` for the field name.
+Use this package when a server sends an HSTS policy or a client reads one from a Strict-Transport-Security response header.
 
-## Laws
+Class: standard.
 
-- A header without `max-age` is refused. `max-age` must be one or more ASCII digits that fit in 64 bits, so a sign, a quoted value or an empty value makes the whole header invalid.
-- A directive that appears twice makes the whole header invalid, even when both copies agree.
-- Directive names are matched without regard to case. Directives the package doesn't know, such as `preload`, are ignored, and so are empty ones between semicolons.
-- Spaces and tabs around each directive are ignored.
-- The header is written as `max-age` first, then `includeSubDomains` only when it is present, separated by a semicolon and a space.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-6797", branch: "main")`
+- `.product(name: "IETF RFC 6797", package: "ietf-rfc-6797")`
+
+## Products
+
+- `IETF RFC 6797` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_6797
+
+- `IETF.RFC.6797` (enum)
+- `IETF.RFC.6797.StrictTransportSecurity` (struct)
+- `IETF.RFC.6797.StrictTransportSecurity.IncludeSubDomains` (enum)
