@@ -15,7 +15,7 @@ extension IETF.RFC.`6797` {
     }
 }
 
-extension IETF.RFC.`6797`.StrictTransportSecurity: Codable, Equatable, Hashable {
+extension IETF.RFC.`6797`.StrictTransportSecurity: Equatable, Hashable {
     private init(maxAge: UInt64, includeSubDomains: Bool) {
         self.maxAge = maxAge
         self.includeSubDomains = includeSubDomains
