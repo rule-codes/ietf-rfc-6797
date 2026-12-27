@@ -31,54 +31,45 @@ extension IETF.RFC.`6797`.StrictTransportSecurity: Equatable, Hashable {
     public static func parse(_ value: String) -> Self? {
         var maxAge: UInt64?
         var includeSubDomains = false
-        var rest = Substring(value)
+        var rest = value.utf8[...]
 
-        while true {
-            let end = rest.firstIndex(of: ";") ?? rest.endIndex
-            let directive = trimOWS(rest[..<end])
+        while !rest.isEmpty {
+            let directive = trimOWS(rest.prefix { $0 != 0x3B })
+            rest = rest.drop { $0 != 0x3B }.dropFirst()
+            let name = directive.prefix { $0 != 0x3D }
+            let assignment = directive.drop { $0 != 0x3D }
 
-            if !directive.isEmpty {
-                let equals = directive.firstIndex(of: "=")
-                let name = directive[..<(equals ?? directive.endIndex)]
-
-                if matches(name, "max-age") {
-                    guard maxAge == nil, let equals else { return nil }
-                    let digits = unquoted(directive[directive.index(after: equals)...])
-                    guard !digits.isEmpty,
-                        digits.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
-                        let parsed = UInt64(digits)
-                    else { return nil }
-                    maxAge = parsed
-                } else if matches(name, "includesubdomains") {
-                    guard equals == nil, !includeSubDomains else { return nil }
-                    includeSubDomains = true
-                }
+            if matches(name, "max-age") {
+                let digits = unquoted(assignment.dropFirst())
+                guard maxAge == nil,
+                    digits.allSatisfy({ $0 >= 48 && $0 <= 57 }),
+                    let parsed = UInt64(Substring(digits))
+                else { return nil }
+                maxAge = parsed
+            } else if matches(name, "includesubdomains") {
+                guard assignment.isEmpty, !includeSubDomains else { return nil }
+                includeSubDomains = true
             }
-
-            guard end < rest.endIndex else { break }
-            rest = rest[rest.index(after: end)...]
         }
 
         guard let maxAge else { return nil }
         return Self(maxAge: maxAge, includeSubDomains: includeSubDomains)
     }
 
-    private static func matches(_ name: Substring, _ lowercase: String) -> Bool {
-        guard name.utf8.count == lowercase.utf8.count else { return false }
-        return zip(name.utf8, lowercase.utf8).allSatisfy { actual, wanted in
+    private static func matches(_ name: Substring.UTF8View, _ lowercase: String) -> Bool {
+        name.elementsEqual(lowercase.utf8) { actual, wanted in
             (actual >= 65 && actual <= 90 ? actual + 32 : actual) == wanted
         }
     }
 
-    private static func unquoted(_ value: Substring) -> Substring {
-        guard value.count >= 2, value.first == "\"", value.last == "\"" else { return value }
+    private static func unquoted(_ value: Substring.UTF8View) -> Substring.UTF8View {
+        guard value.first == 0x22, value.dropFirst().last == 0x22 else { return value }
         return value.dropFirst().dropLast()
     }
 
-    private static func trimOWS(_ value: Substring) -> Substring {
-        var result = value
-        while result.first == " " || result.first == "\t" { result = result.dropFirst() }
-        while result.last == " " || result.last == "\t" { result = result.dropLast() }
+    private static func trimOWS(_ value: Substring.UTF8View) -> Substring.UTF8View {
+        var result = value.drop { $0 == 0x20 || $0 == 0x09 }
+        while result.last == 0x20 || result.last == 0x09 { result = result.dropLast() }
         return result
     }
 }

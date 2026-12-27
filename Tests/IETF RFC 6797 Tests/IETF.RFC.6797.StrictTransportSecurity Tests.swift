@@ -40,6 +40,41 @@ extension `IETF.RFC.6797.StrictTransportSecurity Tests` {
             #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=-1") == nil)
         }
 
+        @Test(arguments: ["", ";", "max-age", "max-age=", "max-age=+60", "max-age=6x", "max-age=18446744073709551616"])
+        func `a value without a whole number of seconds gives no policy`(value: String) {
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse(value) == nil)
+        }
+
+        @Test
+        func `max-age takes every digit up to the largest number`() {
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=1234567890")?.maxAge == 1_234_567_890)
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=18446744073709551615")?.maxAge == .max)
+        }
+
+        @Test
+        func `directive names are read without case`() {
+            let value = IETF.RFC.`6797`.StrictTransportSecurity.parse("MAX-AGE=60; INCLUDESUBDOMAINS")
+            #expect(value == IETF.RFC.`6797`.StrictTransportSecurity(maxAge: 60, includeSubDomains: .present))
+        }
+
+        @Test
+        func `a longer or shorter name is another directive`() {
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-ag=60") == nil)
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-ages=60") == nil)
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=60; includeSubDomain")?.includeSubDomains == false)
+        }
+
+        @Test
+        func `a Greek question mark, equal to a semicolon as a character, separates nothing`() {
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=60\u{37E} includeSubDomains") == nil)
+        }
+
+        @Test
+        func `includeSubDomains takes no value`() {
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=60; includeSubDomains=1") == nil)
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=60; includeSubDomains=") == nil)
+        }
+
         @Test
         func `accepts a quoted-string max-age`() {
             #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("max-age=\"31536000\"")?.maxAge == 31_536_000)
@@ -80,6 +115,7 @@ extension `IETF.RFC.6797.StrictTransportSecurity Tests` {
             )
             #expect(value?.maxAge == 31_536_000)
             #expect(value?.includeSubDomains == true)
+            #expect(IETF.RFC.`6797`.StrictTransportSecurity.parse("\tmax-age=31536000\t;\tincludeSubDomains\t") == value)
         }
     }
 }
